@@ -1,0 +1,1314 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الأجهزة الطبية – المركز الوطني للعناية بصحة المرأة</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap');
+        * {
+            font-family: 'Cairo', sans-serif;
+        }
+        .card {
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .expanded-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .expanded-content.open {
+            max-height: 2000px;
+        }
+        
+        /* تأثيرات للبطاقة النشطة */
+        .active-card {
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+            border-color: #3b82f6;
+        }
+        
+        /* تأثيرات للعناصر عند الظهور */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-card {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+        
+        .stagger-delay-1 { animation-delay: 0.1s; opacity: 0; }
+        .stagger-delay-2 { animation-delay: 0.2s; opacity: 0; }
+        .stagger-delay-3 { animation-delay: 0.3s; opacity: 0; }
+        .stagger-delay-4 { animation-delay: 0.4s; opacity: 0; }
+        .stagger-delay-5 { animation-delay: 0.5s; opacity: 0; }
+        .stagger-delay-6 { animation-delay: 0.6s; opacity: 0; }
+        
+        /* تأثير للتأكيد عند فتح البطاقة */
+        @keyframes pulse-border {
+            0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+        }
+        
+        .pulse-effect {
+            animation: pulse-border 1s;
+        }
+        
+        /* تصميم الصور */
+        .form-image-container {
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+        
+        .form-image {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        /* تصميم الرموز للمجموعات */
+        .group-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            margin-left: 10px;
+        }
+        
+        /* تصميم بطاقات المجموعات */
+        .group-card {
+            transition: all 0.3s ease;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .group-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* تصميم زر التحميل */
+        .download-btn {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .download-btn:after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.5);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1, 1) translate(-50%);
+            transform-origin: 50% 50%;
+        }
+        
+        .download-btn:focus:not(:active)::after {
+            animation: ripple 1s ease-out;
+        }
+        
+        @keyframes ripple {
+            0% {
+                transform: scale(0, 0);
+                opacity: 0.5;
+            }
+            100% {
+                transform: scale(40, 40);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-blue-600 to-teal-500 text-white py-6 px-4 shadow-lg">
+        <div class="container mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <h1 class="text-2xl md:text-3xl font-bold text-center md:text-right">إدارة الأجهزة الطبية</h1>
+                    <h2 class="text-lg md:text-xl mt-2 text-center md:text-right">المركز الوطني للعناية بصحة المرأة</h2>
+                    <p class="text-sm mt-1 text-center md:text-right">بالتنسيق مع مديرية الهندسة الطبية / وزارة الصحة</p>
+                </div>
+                <div class="bg-white p-3 rounded-lg shadow">
+                    <img src="img.png" alt="شعار الأردن" class="h-16 w-16">
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Introduction -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-8 text-center animate-card">
+            <h3 class="text-xl font-bold text-blue-700 mb-4">مرحباً بك في نظام إدارة الأجهزة الطبية</h3>
+            <p class="text-gray-600 mb-4">هذا الموقع يوضح الإجراءات والعمليات المتبعة لإدارة الأجهزة الطبية في المركز الوطني للعناية بصحة المرأة - الطفيلة</p>
+            <p class="text-gray-600">اضغط على أي بطاقة أدناه للحصول على شرح مفصل للإجراءات المتبعة</p>
+            <div class="mt-4 flex justify-center">
+                <button onclick="openAllCards()" class="bg-blue-100 hover:bg-blue-200 text-blue-700 px-4 py-2 rounded-lg mr-2 transition-colors">
+                    <i class="fas fa-expand-alt mr-1"></i> فتح جميع البطاقات
+                </button>
+                <button onclick="closeAllCards()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors">
+                    <i class="fas fa-compress-alt mr-1"></i> غلق جميع البطاقات
+                </button>
+                <!-- زر فتح نافذة المستودع -->
+                <button onclick="openWarehouseModal()" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-700 px-4 py-2 rounded-lg mr-2 transition-colors">
+                    <i class="fas fa-warehouse mr-1"></i> نافذة المستودع والملفات
+                </button>
+            </div>
+        </div>
+
+        <!-- Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="cardsContainer">
+            <!-- Card 1: إخراج الجهاز من الخدمة -->
+            <div class="card bg-white rounded-xl shadow-md overflow-hidden border border-gray-200 animate-card stagger-delay-1">
+                <div class="card-header bg-red-50 p-5 border-b border-red-100 cursor-pointer" onclick="toggleCard(1, this)">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center">
+                            <div class="bg-red-100 p-3 rounded-lg mr-4">
+                                <i class="fas fa-box-open text-red-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">إخراج الجهاز من الخدمة</h3>
+                                <p class="text-red-600 text-sm mt-1">المركز الوطني لصحة المرأة - الطفيلة</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-down text-gray-500 text-xl transition-transform duration-300" id="icon1"></i>
+                    </div>
+                </div>
+                <div class="expanded-content" id="content1">
+                    <div class="p-5 pt-4">
+                        <div class="mb-5">
+                            <h4 class="font-bold text-gray-700 mb-2 text-blue-600">آلية العمل:</h4>
+                            <ul class="list-disc pr-5 text-gray-600 space-y-2">
+                                <li class="flex items-start">
+                                    <span class="bg-red-100 text-red-800 rounded-full w-6 h-6 flex items-center justify-center text-sm mr-2 mt-0.5 flex-shrink-0">1</span>
+                                    <span>الكشف من قبل الكادر المستخدم للجهاز والإبلاغ عنه لإرسال طلب صيانة للكشف على الجهاز من قبل المهندس المختص من خلال نموذج طلب الصيانة / الديوان الفني للهندسة الطبية</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="bg-red-100 text-red-800 rounded-full w-6 h-6 flex items-center justify-center text-sm mr-2 mt-0.5 flex-shrink-0">2</span>
+                                    <span>طلب نموذج طلب العمل من مديرية الهندسة الطبية/ الديوان الفني، لمتابعة إجراءات الإخراج من الخدمة للجهاز</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="bg-red-100 text-red-800 rounded-full w-6 h-6 flex items-center justify-center text-sm mr-2 mt-0.5 flex-shrink-0">3</span>
+                                    <span>استلام شهادة الإخراج من الخدمة للجهاز مختومة من الهندسة الطبية وتوثيقها في ملف الأجهزة التي سيتم طلب لجنة إتلاف لاحقاً</span>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="mt-6 bg-blue-50 p-4 rounded-lg border border-blue-100">
+                            <div class="flex items-center mb-2">
+                                <i class="fas fa-lightbulb text-blue-600 ml-2"></i>
+                                <h4 class="font-bold text-blue-700">ملاحظات مهمة:</h4>
+                            </div>
+                            <div class="space-y-1">
+                                <p class="text-sm text-blue-800 flex items-center">
+                                    <i class="fas fa-check-circle text-blue-500 text-xs ml-2"></i>
+                                    يجب توثيق جميع الطلبات والإجراءات في ملف خاص
+                                </p>
+                                <p class="text-sm text-blue-800 flex items-center">
+                                    <i class="fas fa-check-circle text-blue-500 text-xs ml-2"></i>
+                                    متابعة إجراءات الإخراج مع مديرية الهندسة الطبية بشكل دوري
+                                </p>
+                                <p class="text-sm text-blue-800 flex items-center">
+                                    <i class="fas fa-check-circle text-blue-500 text-xs ml-2"></i>
+                                    الاحتفاظ بنسخ من جميع الوثائق المتعلقة بإخراج الجهاز
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: إصلاح الأجهزة الطبية العاملة -->
+            <div class="card bg-white rounded-xl shadow-md overflow-hidden border border-gray-200 animate-card stagger-delay-2">
+                <div class="card-header bg-green-50 p-5 border-b border-green-100 cursor-pointer" onclick="toggleCard(2, this)">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center">
+                            <div class="bg-green-100 p-3 rounded-lg mr-4">
+                                <i class="fas fa-tools text-green-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">إصلاح الأجهزة الطبية العاملة</h3>
+                                <p class="text-green-600 text-sm mt-1">أقسام المركز الوطني لصحة المرأة</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-down text-gray-500 text-xl transition-transform duration-300" id="icon2"></i>
+                    </div>
+                </div>
+                <div class="expanded-content" id="content2">
+                    <div class="p-5 pt-4">
+                        <div class="mb-5">
+                            <h4 class="font-bold text-gray-700 mb-3 text-blue-600">إجراءات الإبلاغ عن العطل:</h4>
+                            <ul class="list-disc pr-5 text-gray-600 space-y-2">
+                                <li class="flex items-start">
+                                    <span class="bg-green-100 text-green-800 rounded-full w-6 h-6 flex items-center justify-center text-sm mr-2 mt-0.5 flex-shrink-0">1</span>
+                                    <span>الإبلاغ عن العطل من خلال كادر القسم بإرسال نموذج طلب الصيانة معبأ بمعلومات الجهاز وتوثيق اسم وتوقيع الشخص المبلغ عن العطل وإرساله إلى إدارة المركز</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="bg-green-100 text-green-800 rounded-full w-6 h-6 flex items-center justify-center text-sm mr-2 mt-0.5 flex-shrink-0">2</span>
+                                    <span><span class="font-bold">الجهاز منقول:</span> يتم تحويله إلى مديرية الهندسة الطبية / عمان وتسليمه للديوان الفني</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="bg-green-100 text-green-800 rounded-full w-6 h-6 flex items-center justify-center text-sm mr-2 mt-0.5 flex-shrink-0">3</span>
+                                    <span><span class="font-bold">الجهاز غير منقول:</span> يتم إرسال طلب الصيانة للديوان الفني في الهندسة الطبية</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="bg-green-100 text-green-800 rounded-full w-6 h-6 flex items-center justify-center text-sm mr-2 mt-0.5 flex-shrink-0">4</span>
+                                    <span>طلب نسخة من طلب العمل الإصلاحي للجهاز من الديوان الفني للهندسة الطبية للمتابعة</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="bg-green-100 text-green-800 rounded-full w-6 h-6 flex items-center justify-center text-sm mr-2 mt-0.5 flex-shrink-0">5</span>
+                                    <span>عند إبلاغ الديوان الفني بإصلاح الجهاز للأجهزة المنقولة، يتم التوجه لمديرية الهندسة الطبية لاستلام الجهاز</span>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <!-- قسم البلاغ عن أعطال الأجهزة التابعة للمجموعة العامة -->
+                        <div class="mt-6 bg-blue-50 p-4 rounded-lg border border-blue-100">
+                            <div class="flex items-center mb-3">
+                                <div class="bg-blue-100 p-2 rounded-lg ml-3">
+                                    <i class="fas fa-phone-volume text-blue-600"></i>
+                                </div>
+                                <h4 class="font-bold text-blue-700">البلاغ عن أعطال الأجهزة التابعة للمجموعة العامة:</h4>
+                            </div>
+                            <div class="mb-4">
+                                <p class="text-gray-700 mb-3">
+                                    للإبلاغ عن أعطال الأجهزة التابعة للمجموعة العامة من قبل المراكز الصحية، يرجى التواصل مع الديوان الفني التابع لمديرية الهندسة الطبية للإبلاغ وإرسال معلومات الجهاز ليتم تنزيل طلب العمل:
+                                </p>
+                                
+                                <div class="space-y-3">
+                                    <div class="flex items-center p-3 bg-white rounded-lg border border-blue-100">
+                                        <div class="bg-blue-100 p-2 rounded-lg ml-3">
+                                            <i class="fas fa-user-tie text-blue-600"></i>
+                                        </div>
+                                        <div>
+                                            <h5 class="font-bold text-gray-800">الديوان الفني - السيد ناصر عطيات</h5>
+                                            <div class="flex items-center mt-1">
+                                                <i class="fas fa-phone text-blue-500 ml-2"></i>
+                                                <span class="text-blue-600 font-bold text-lg">0798486158</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-center p-3 bg-white rounded-lg border border-blue-100">
+                                        <div class="bg-blue-100 p-2 rounded-lg ml-3">
+                                            <i class="fas fa-user-tie text-blue-600"></i>
+                                        </div>
+                                        <div>
+                                            <h5 class="font-bold text-gray-800">الديوان الفني - السيد طارق عبيد</h5>
+                                            <div class="flex items-center mt-1">
+                                                <i class="fas fa-phone text-blue-500 ml-2"></i>
+                                                <span class="text-blue-600 font-bold text-lg">0795843555</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- نموذج طلب الخدمة والصيانة - كصورة -->
+                        <div class="mt-6 bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+                            <div class="flex items-center mb-4">
+                                <div class="bg-green-100 p-2 rounded-lg ml-3">
+                                    <i class="fas fa-file-alt text-green-600"></i>
+                                </div>
+                                <h4 class="font-bold text-gray-800">نموذج طلب خدمة وصيانة</h4>
+                            </div>
+                            
+                            <!-- تعليمات عن النموذج -->
+                            <div class="mt-4 p-4 bg-gray-50 rounded-lg">
+                                <h5 class="font-bold text-gray-700 mb-2">معلومات النموذج:</h5>
+                                <ul class="list-disc pr-5 text-gray-600 text-sm space-y-1">
+                                    <li>نموذج رسمي معتمد من مديرية الهندسة الطبية</li>
+                                    <li>يجب تعبئة جميع الحقول بدقة</li>
+                                    <li>التوقيع ضروري من قبل الشخص المبلغ</li>
+                                    <li>يرفق مع طلب الصيانة المقدم للإدارة</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="mt-4 text-center">
+                                <button onclick="viewFile('نموذج طلب خدمة وصيانة')" 
+                                   class="download-btn bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg flex items-center justify-center mx-auto transition-colors">
+                                    <i class="fas fa-eye ml-2"></i>
+                                    عرض النموذج
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3: المجموعات الفنية -->
+            <div class="card bg-white rounded-xl shadow-md overflow-hidden border border-gray-200 animate-card stagger-delay-3">
+                <div class="card-header bg-purple-50 p-5 border-b border-purple-100 cursor-pointer" onclick="toggleCard(3, this)">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center">
+                            <div class="bg-purple-100 p-3 rounded-lg mr-4">
+                                <i class="fas fa-users-cog text-purple-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">المجموعات الفنية</h3>
+                                <p class="text-purple-600 text-sm mt-1">مديرية الهندسة الطبية</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-down text-gray-500 text-xl transition-transform duration-300" id="icon3"></i>
+                    </div>
+                </div>
+                <div class="expanded-content" id="content3">
+                    <div class="p-5 pt-4">
+                        <div class="mb-5">
+                            <h4 class="font-bold text-gray-700 mb-4 text-blue-600">المجموعات الفنية مع الرموز:</h4>
+                            
+                            <!-- قائمة المجموعات مع الرموز -->
+                            <div class="space-y-4">
+                                <!-- مجموعة الأشعة -->
+                                <div class="flex items-start p-3 bg-gray-50 rounded-lg group-card hover:bg-gray-100 transition-colors cursor-pointer" onclick="showGroupInfo('الأشعة', 'م. ربيع المومني', '0798672599', 'G1')">
+                                    <div class="bg-purple-100 p-2 rounded mr-3">
+                                        <i class="fas fa-x-ray text-purple-600"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="flex items-center">
+                                            <h5 class="font-bold text-gray-700">مجموعة الأشعة</h5>
+                                            <div class="group-badge mr-2">G1</div>
+                                        </div>
+                                        <p class="text-gray-600">م. ربيع المومني</p>
+                                        <div class="flex items-center mt-1">
+                                            <i class="fas fa-phone text-gray-400 text-sm ml-2"></i>
+                                            <span class="text-gray-700 text-sm">0798672599</span>
+                                        </div>
+                                    </div>
+                                    <div class="text-purple-600">
+                                        <i class="fas fa-chevron-left"></i>
+                                    </div>
+                                </div>
+                                
+                                <!-- مجموعة المختبرات -->
+                                <div class="flex items-start p-3 bg-gray-50 rounded-lg group-card hover:bg-gray-100 transition-colors cursor-pointer" onclick="showGroupInfo('المختبرات', 'م. أكثم ربيحات', '0798672594', 'G2')">
+                                    <div class="bg-purple-100 p-2 rounded mr-3">
+                                        <i class="fas fa-vial text-purple-600"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="flex items-center">
+                                            <h5 class="font-bold text-gray-700">مجموعة المختبرات</h5>
+                                            <div class="group-badge mr-2">G2</div>
+                                        </div>
+                                        <p class="text-gray-600">م. أكثم ربيحات</p>
+                                        <div class="flex items-center mt-1">
+                                            <i class="fas fa-phone text-gray-400 text-sm ml-2"></i>
+                                            <span class="text-gray-700 text-sm">0798672594</span>
+                                        </div>
+                                    </div>
+                                    <div class="text-purple-600">
+                                        <i class="fas fa-chevron-left"></i>
+                                    </div>
+                                </div>
+                                
+                                <!-- مجموعة التخدير -->
+                                <div class="flex items-start p-3 bg-gray-50 rounded-lg group-card hover:bg-gray-100 transition-colors cursor-pointer" onclick="showGroupInfo('التخدير', 'م. عبد العزيز قريص', '0797746435', 'G3')">
+                                    <div class="bg-purple-100 p-2 rounded mr-3">
+                                        <i class="fas fa-procedures text-purple-600"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="flex items-center">
+                                            <h5 class="font-bold text-gray-700">مجموعة التخدير</h5>
+                                            <div class="group-badge mr-2">G3</div>
+                                        </div>
+                                        <p class="text-gray-600">م. عبد العزيز قريص</p>
+                                        <div class="flex items-center mt-1">
+                                            <i class="fas fa-phone text-gray-400 text-sm ml-2"></i>
+                                            <span class="text-gray-700 text-sm">0797746435</span>
+                                        </div>
+                                    </div>
+                                    <div class="text-purple-600">
+                                        <i class="fas fa-chevron-left"></i>
+                                    </div>
+                                </div>
+                                
+                                <!-- مجموعة التعقيم -->
+                                <div class="flex items-start p-3 bg-gray-50 rounded-lg group-card hover:bg-gray-100 transition-colors cursor-pointer" onclick="showGroupInfo('التعقيم', 'م. هيثم حسين', '0798672610', 'G4')">
+                                    <div class="bg-purple-100 p-2 rounded mr-3">
+                                        <i class="fas fa-hand-sparkles text-purple-600"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="flex items-center">
+                                            <h5 class="font-bold text-gray-700">مجموعة التعقيم</h5>
+                                            <div class="group-badge mr-2">G4</div>
+                                        </div>
+                                        <p class="text-gray-600">م. هيثم حسين</p>
+                                        <div class="flex items-center mt-1">
+                                            <i class="fas fa-phone text-gray-400 text-sm ml-2"></i>
+                                            <span class="text-gray-700 text-sm">0798672610</span>
+                                        </div>
+                                    </div>
+                                    <div class="text-purple-600">
+                                        <i class="fas fa-chevron-left"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-6 text-center">
+                                <button onclick="showAllGroups()" class="bg-purple-100 hover:bg-purple-200 text-purple-700 px-4 py-2 rounded-lg font-medium transition-colors flex items-center justify-center mx-auto">
+                                    <i class="fas fa-list ml-2"></i>
+                                    عرض جميع المجموعات الفنية مع الرموز
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 4: الصيانة الوقائية الدورية -->
+            <div class="card bg-white rounded-xl shadow-md overflow-hidden border border-gray-200 animate-card stagger-delay-4">
+                <div class="card-header bg-yellow-50 p-5 border-b border-yellow-100 cursor-pointer" onclick="toggleCard(4, this)">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center">
+                            <div class="bg-yellow-100 p-3 rounded-lg mr-4">
+                                <i class="fas fa-calendar-check text-yellow-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">الصيانة الوقائية الدورية</h3>
+                                <p class="text-yellow-600 text-sm mt-1">الأجهزة الطبية في المركز</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-down text-gray-500 text-xl transition-transform duration-300" id="icon4"></i>
+                    </div>
+                </div>
+                <div class="expanded-content" id="content4">
+                    <div class="p-5 pt-4">
+                        <div class="mb-5">
+                            <h4 class="font-bold text-gray-700 mb-4 text-blue-600">كشف جدول الصيانة الوقائية سنة ٢٠٢٥:</h4>
+                            
+                            <!-- زر عرض ملف الصيانة -->
+                            <div class="mt-6 bg-white p-6 rounded-xl border-2 border-dashed border-yellow-300 text-center">
+                                <div class="inline-block bg-yellow-100 p-4 rounded-full mb-4">
+                                    <i class="fas fa-file-image text-yellow-600 text-3xl"></i>
+                                </div>
+                                <h4 class="text-xl font-bold text-gray-800 mb-2">ملف الصيانة الوقائية 2025</h4>
+                                <p class="text-gray-600 mb-4">جدول الصيانة الوقائية للأجهزة الطبية للعام 2025</p>
+                                
+                                <!-- زر عرض الملف مباشرة -->
+                                <button onclick="viewFile('صيانة وقائية 2025')"
+                                   class="download-btn bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-3 rounded-lg font-medium transition-colors inline-flex items-center justify-center mx-auto shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300">
+                                    <i class="fas fa-eye ml-3 text-lg"></i>
+                                    <span>عرض ملف الصيانة الوقائية 2025</span>
+                                </button>
+                                
+                                <div class="mt-4 text-sm text-gray-500">
+                                    <p><i class="fas fa-info-circle ml-2"></i> يمكنك عرض الملف مباشرة في المتصفح</p>
+                                    <p><i class="fas fa-calendar ml-2"></i> سنة الصيانة: 2025</p>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-6">
+                                <h4 class="font-bold text-gray-700 mb-2 text-blue-600">إجراءات إدارة المركز:</h4>
+                                <ul class="list-disc pr-5 text-gray-600 space-y-2">
+                                    <li class="flex items-start">
+                                        <span class="bg-yellow-100 text-yellow-800 rounded-full w-6 h-6 flex items-center justify-center text-sm mr-2 mt-0.5 flex-shrink-0">1</span>
+                                        <span>طلب جدول الصيانة الدورية لأجهزة المركز لسنة ٢٠٢٦ لجميع الأجهزة وحسب تصنيفها في المجموعات الفنية في مديرية الهندسة الطبية</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="bg-yellow-100 text-yellow-800 rounded-full w-6 h-6 flex items-center justify-center text-sm mr-2 mt-0.5 flex-shrink-0">2</span>
+                                        <span>تعميم جدول ٢٠٢٦ الصيانة الدورية على أقسام المركز ليتم المتابعة من خلال الكوادر</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 5: الأجهزة المكفولة -->
+            <div class="card bg-white rounded-xl shadow-md overflow-hidden border border-gray-200 animate-card stagger-delay-5">
+                <div class="card-header bg-teal-50 p-5 border-b border-teal-100 cursor-pointer" onclick="toggleCard(5, this)">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center">
+                            <div class="bg-teal-100 p-3 rounded-lg mr-4">
+                                <i class="fas fa-handshake text-teal-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">الأجهزة المكفولة</h3>
+                                <p class="text-teal-600 text-sm mt-1">المركز الوطني لصحة المرأة / الطفيلة</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-down text-gray-500 text-xl transition-transform duration-300" id="icon5"></i>
+                    </div>
+                </div>
+                <div class="expanded-content" id="content5">
+                    <div class="p-5 pt-4">
+                        <div class="mb-5">
+                            <h4 class="font-bold text-gray-700 mb-3 text-blue-600">إجراءات التعامل مع الأجهزة المكفولة:</h4>
+                            <ul class="list-disc pr-5 text-gray-600 space-y-2">
+                                <li class="flex items-start">
+                                    <span class="bg-teal-100 text-teal-800 rounded-full w-6 h-6 flex items-center justify-center text-sm mr-2 mt-0.5 flex-shrink-0">1</span>
+                                    <span>إرسال طلب صيانة بمعلومات الجهاز للإدارة ليتم إرساله لمديرية الهندسة الطبية/ الديوان الفني</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="bg-teal-100 text-teal-800 rounded-full w-6 h-6 flex items-center justify-center text-sm mr-2 mt-0.5 flex-shrink-0">2</span>
+                                    <span>طلب نموذج طلب العمل من مديرية الهندسة الطبية للمتابعة</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="bg-teal-100 text-teal-800 rounded-full w-6 h-6 flex items-center justify-center text-sm mr-2 mt-0.5 flex-shrink-0">3</span>
+                                    <span>عند حضور الوكيل لإصلاح الجهاز، ضرورة توقيع الكادر الموجود في القسم على تقرير الوكيل بعد التأكد من عمل الجهاز، وفي حال وجود أي ملاحظات يجب إبلاغ الإدارة لتقوم بإبلاغ الهندسة الطبية ليتم المتابعة من خلال قسم العقود مع الوكيل</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="bg-teal-100 text-teal-800 rounded-full w-6 h-6 flex items-center justify-center text-sm mr-2 mt-0.5 flex-shrink-0">4</span>
+                                    <span>ضرورة التعميم على الكوادر لإبلاغ إدارة المركز في حال حضور أي وكيل لجهاز طبي دون علم مديرية الهندسة الطبية</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 6: الأجهزة الطبية في المستودع -->
+            <div class="card bg-white rounded-xl shadow-md overflow-hidden border border-gray-200 animate-card stagger-delay-6">
+                <div class="card-header bg-indigo-50 p-5 border-b border-indigo-100 cursor-pointer" onclick="toggleCard(6, this)">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center">
+                            <div class="bg-indigo-100 p-3 rounded-lg mr-4">
+                                <i class="fas fa-warehouse text-indigo-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">الأجهزة الطبية في المستودع</h3>
+                                <p class="text-indigo-600 text-sm mt-1">مستودع المركز الوطني لصحة المرأة</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-down text-gray-500 text-xl transition-transform duration-300" id="icon6"></i>
+                    </div>
+                </div>
+                <div class="expanded-content" id="content6">
+                    <div class="p-5 pt-4">
+                        <div class="mb-5">
+                            <h4 class="font-bold text-gray-700 mb-3 text-blue-600">إجراءات فحص أجهزة المستودع:</h4>
+                            <ul class="list-disc pr-5 text-gray-600 space-y-2">
+                                <li class="flex items-start">
+                                    <span class="bg-indigo-100 text-indigo-800 rounded-full w-6 h-6 flex items-center justify-center text-sm mr-2 mt-0.5 flex-shrink-0">1</span>
+                                    <span>التعميم على جميع الكوادر في المركز للكشف على الأجهزة - كل قسم حسب الأجهزة التابعة له - وتقديم كشف للإدارة بحالة الأجهزة والتوصيات</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="bg-indigo-100 text-indigo-800 rounded-full w-6 h-6 flex items-center justify-center text-sm mr-2 mt-0.5 flex-shrink-0">2</span>
+                                    <span><span class="font-bold text-green-600">يعمل ونوصي حفظ الجهاز في المستودع رصيد</span></span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="bg-indigo-100 text-indigo-800 rounded-full w-6 h-6 flex items-center justify-center text-sm mr-2 mt-0.5 flex-shrink-0">3</span>
+                                    <span><span class="font-bold text-yellow-600">يعمل ولا يوجد حاجة بالمركز (فائض عن الحاجة)</span></span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="bg-indigo-100 text-indigo-800 rounded-full w-6 h-6 flex items-center justify-center text-sm mr-2 mt-0.5 flex-shrink-0">4</span>
+                                    <span><span class="font-bold text-red-600">لا يعمل نوصي إرسال طلب إصلاح للهندسة الطبية</span> حسب النموذج المرفق</span>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="mt-5">
+                            <h4 class="font-bold text-gray-700 mb-2 text-blue-600">متابعة مع مديرية الهندسة الطبية:</h4>
+                            <ul class="list-disc pr-5 text-gray-600 space-y-2">
+                                <li class="flex items-start">
+                                    <span class="bg-blue-100 text-blue-800 rounded-full w-6 h-6 flex items-center justify-center text-sm mr-2 mt-0.5 flex-shrink-0">1</span>
+                                    <span>إرسال الإدارة الكشف إلى مديرية الهندسة الطبية ليتم تزويد المجموعات الفنية وتقييم الأجهزة وإجراء ما يلزم</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="bg-blue-100 text-blue-800 rounded-full w-6 h-6 flex items-center justify-center text-sm mr-2 mt-0.5 flex-shrink-0">2</span>
+                                    <span>طلب كشف من مديرية الهندسة الطبية يوضح توصيات المهندسين بخصوص الأجهزة الطبية في المستودع</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="bg-blue-100 text-blue-800 rounded-full w-6 h-6 flex items-center justify-center text-sm mr-2 mt-0.5 flex-shrink-0">3</span>
+                                    <span>فرز الأجهزة في المستودع وتصنيفها حسب ما تم تزويده من مديرية الهندسة الطبية، التصرف بخصوص الأجهزة التي تم إرسال شهادات إخراج من الخدمة لها والأجهزة الفائضة عن الحاجة</span>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <!-- زر فتح نافذة المستودع -->
+                        <div class="mt-6 text-center">
+                            <button onclick="openWarehouseModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-medium transition-colors flex items-center justify-center mx-auto shadow-lg hover:shadow-xl">
+                                <i class="fas fa-external-link-alt ml-2"></i>
+                                فتح نافذة المستودع والملفات
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Group Info Toast -->
+        <div id="groupToast" class="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-96 bg-white rounded-xl shadow-2xl border border-gray-200 transform translate-y-full transition-transform duration-500 z-50">
+            <div class="p-5">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h4 class="font-bold text-gray-800 text-lg" id="toastTitle">مجموعة الأشعة</h4>
+                        <p class="text-gray-600" id="toastPerson">م. ربيع المومني</p>
+                        <div class="flex items-center mt-1">
+                            <div class="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-2 py-1 rounded text-xs font-bold" id="toastCode">G1</div>
+                        </div>
+                    </div>
+                    <button onclick="hideToast()" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                <div class="flex items-center bg-blue-50 p-4 rounded-lg">
+                    <div class="bg-blue-100 p-3 rounded-lg ml-3">
+                        <i class="fas fa-phone text-blue-600"></i>
+                    </div>
+                    <div>
+                        <p class="text-gray-700">رقم الهاتف:</p>
+                        <p class="text-blue-600 font-bold text-xl" id="toastPhone">0798672599</p>
+                    </div>
+                </div>
+                <div class="mt-4 flex justify-end">
+                    <button onclick="copyPhoneNumber()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center transition-colors">
+                        <i class="fas fa-copy ml-2"></i>
+                        نسخ الرقم
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- All Groups Modal -->
+        <div id="allGroupsModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center p-4">
+            <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+                <div class="sticky top-0 bg-gradient-to-r from-purple-600 to-indigo-600 text-white p-5 rounded-t-xl flex justify-between items-center">
+                    <h3 class="text-xl font-bold">جميع المجموعات الفنية في مديرية الهندسة الطبية مع الرموز</h3>
+                    <button onclick="closeAllGroups()" class="text-white hover:text-gray-200 text-2xl">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Groups will be added dynamically -->
+                    </div>
+                    
+                    <div class="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-100">
+                        <div class="flex items-center mb-2">
+                            <i class="fas fa-info-circle text-blue-600 ml-2"></i>
+                            <h4 class="font-bold text-blue-700">ملاحظات للتواصل:</h4>
+                        </div>
+                        <div class="space-y-1">
+                            <p class="text-sm text-blue-800 flex items-center">
+                                <i class="fas fa-clock text-blue-500 text-xs ml-2"></i>
+                                يفضل الاتصال خلال أوقات الدوام الرسمي
+                            </p>
+                            <p class="text-sm text-blue-800 flex items-center">
+                                <i class="fas fa-filter text-blue-500 text-xs ml-2"></i>
+                                تحديد المجموعة الفنية المناسبة حسب نوع الجهاز قبل الاتصال
+                            </p>
+                            <p class="text-sm text-blue-800 flex items-center">
+                                <i class="fas fa-clipboard-list text-blue-500 text-xs ml-2"></i>
+                                إعداد معلومات الجهاز مسبقاً قبل الاتصال لتسهيل العملية
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Warehouse and Files Modal -->
+        <div id="warehouseModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center p-4">
+            <div class="bg-white rounded-xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto">
+                <div class="sticky top-0 bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-5 rounded-t-xl flex justify-between items-center">
+                    <div>
+                        <h3 class="text-xl font-bold">نافذة المستودع والملفات</h3>
+                        <p class="text-indigo-100 text-sm mt-1">الأجهزة الطبية في مستودع المركز الوطني للعناية بصحة المرأة</p>
+                    </div>
+                    <button onclick="closeWarehouseModal()" class="text-white hover:text-gray-200 text-2xl">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="p-6">
+                    <!-- معلومات المستودع -->
+                    <div class="mb-8">
+                        <div class="flex items-center mb-4">
+                            <div class="bg-indigo-100 p-3 rounded-lg ml-3">
+                                <i class="fas fa-info-circle text-indigo-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-bold text-gray-800">معلومات عن أجهزة المستودع</h4>
+                                <p class="text-gray-600">إجراءات فحص وتصنيف الأجهزة الطبية المخزنة في المستودع</p>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-indigo-50 p-5 rounded-lg border border-indigo-100">
+                            <h5 class="font-bold text-gray-700 mb-3 text-indigo-700">تصنيف الأجهزة في المستودع:</h5>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="bg-white p-4 rounded-lg border border-green-200">
+                                    <div class="flex items-center mb-2">
+                                        <div class="bg-green-100 p-2 rounded-full ml-2">
+                                            <i class="fas fa-check-circle text-green-600"></i>
+                                        </div>
+                                        <span class="font-bold text-green-700">أجهزة تعمل (رصيد)</span>
+                                    </div>
+                                    <p class="text-sm text-gray-600">أجهزة تعمل بشكل كامل ويتم حفظها في المستودع كرصيد للطوارئ أو الاستخدام المستقبلي</p>
+                                </div>
+                                
+                                <div class="bg-white p-4 rounded-lg border border-yellow-200">
+                                    <div class="flex items-center mb-2">
+                                        <div class="bg-yellow-100 p-2 rounded-full ml-2">
+                                            <i class="fas fa-exclamation-triangle text-yellow-600"></i>
+                                        </div>
+                                        <span class="font-bold text-yellow-700">أجهزة تعمل (فائض)</span>
+                                    </div>
+                                    <p class="text-sm text-gray-600">أجهزة تعمل ولكن لا حاجة لها في المركز حالياً (فائضة عن الحاجة)</p>
+                                </div>
+                                
+                                <div class="bg-white p-4 rounded-lg border border-red-200">
+                                    <div class="flex items-center mb-2">
+                                        <div class="bg-red-100 p-2 rounded-full ml-2">
+                                            <i class="fas fa-times-circle text-red-600"></i>
+                                        </div>
+                                        <span class="font-bold text-red-700">أجهزة لا تعمل</span>
+                                    </div>
+                                    <p class="text-sm text-gray-600">أجهزة غير عاملة تحتاج لإصلاح أو إخراج من الخدمة</p>
+                                </div>
+                                
+                                <div class="bg-white p-4 rounded-lg border border-blue-200">
+                                    <div class="flex items-center mb-2">
+                                        <div class="bg-blue-100 p-2 rounded-full ml-2">
+                                            <i class="fas fa-file-signature text-blue-600"></i>
+                                        </div>
+                                        <span class="font-bold text-blue-700">أجهزة مخرج من الخدمة</span>
+                                    </div>
+                                    <p class="text-sm text-gray-600">أجهزة تم إصدار شهادات إخراج من الخدمة لها بشكل رسمي</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- قسم الملفات -->
+                    <div class="mb-8">
+                        <div class="flex items-center mb-4">
+                            <div class="bg-purple-100 p-3 rounded-lg ml-3">
+                                <i class="fas fa-folder-open text-purple-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-bold text-gray-800">الملفات والمستندات</h4>
+                                <p class="text-gray-600">جميع الملفات المتعلقة بإدارة الأجهزة الطبية في المركز</p>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- ملف صحة المرأة (PNG) - عرض فقط -->
+                            <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+                                <div class="flex items-start mb-4">
+                                    <div class="bg-pink-100 p-3 rounded-lg ml-3">
+                                        <i class="fas fa-heart text-pink-600 text-2xl"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <h5 class="font-bold text-gray-800 text-lg">صحة المرأة</h5>
+                                        <p class="text-gray-600">صورة إرشادية عن صحة المرأة والعناية الطبية</p>
+                                        <div class="flex items-center mt-2">
+                                            <span class="bg-gray-100 text-gray-700 px-2 py-1 rounded text-xs">
+                                                <i class="fas fa-image ml-1"></i> صورة PNG
+                                            </span>
+                                            <span class="bg-gray-100 text-gray-700 px-2 py-1 rounded text-xs mr-2">
+                                                <i class="fas fa-eye ml-1"></i> عرض مباشر
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button onclick="viewFile('صحة المرأة')" class="w-full bg-pink-600 hover:bg-pink-700 text-white px-4 py-3 rounded-lg flex items-center justify-center transition-colors">
+                                    <i class="fas fa-eye ml-2"></i>
+                                    عرض الصورة مباشرة
+                                </button>
+                            </div>
+                            
+                            <!-- ملف المركز الوطني (DOCX) - تحميل فقط -->
+                            <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+                                <div class="flex items-start mb-4">
+                                    <div class="bg-blue-100 p-3 rounded-lg ml-3">
+                                        <i class="fas fa-hospital text-blue-600 text-2xl"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <h5 class="font-bold text-gray-800 text-lg">المركز الوطني للعناية بصحة المرأة</h5>
+                                        <p class="text-gray-600">وثيقة تعريفية عن المركز وأهدافه وخدماته</p>
+                                        <div class="flex items-center mt-2">
+                                            <span class="bg-gray-100 text-gray-700 px-2 py-1 rounded text-xs">
+                                                <i class="fas fa-file-word ml-1"></i> وثيقة DOCX
+                                            </span>
+                                            <span class="bg-gray-100 text-gray-700 px-2 py-1 rounded text-xs mr-2">
+                                                <i class="fas fa-download ml-1"></i> تحميل فقط
+                                            </span>
+                                        </div>
+                                        <p class="text-sm text-red-600 mt-2">
+                                            <i class="fas fa-info-circle ml-1"></i> ملف DOCX لا يمكن عرضه مباشرة في المتصفح
+                                        </p>
+                                    </div>
+                                </div>
+                                <a href="المركز  الوطني  للعناية  بصحة   المرأة.docx" download="المركز الوطني للعناية بصحة المرأة.docx" class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-lg flex items-center justify-center transition-colors">
+                                    <i class="fas fa-download ml-2"></i>
+                                    تحميل الوثيقة (DOCX)
+                                </a>
+                            </div>
+                            
+                            <!-- ملف الصيانة الوقائية (PDF) - عرض فقط -->
+                            <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+                                <div class="flex items-start mb-4">
+                                    <div class="bg-yellow-100 p-3 rounded-lg ml-3">
+                                        <i class="fas fa-calendar-check text-yellow-600 text-2xl"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <h5 class="font-bold text-gray-800 text-lg">صيانة وقائية 2025</h5>
+                                        <p class="text-gray-600">جدول الصيانة الوقائية السنوي للأجهزة الطبية</p>
+                                        <div class="flex items-center mt-2">
+                                            <span class="bg-gray-100 text-gray-700 px-2 py-1 rounded text-xs">
+                                                <i class="fas fa-file-pdf ml-1"></i> ملف PDF
+                                            </span>
+                                            <span class="bg-gray-100 text-gray-700 px-2 py-1 rounded text-xs mr-2">
+                                                <i class="fas fa-eye ml-1"></i> عرض مباشر
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button onclick="viewFile('صيانة وقائية 2025')" class="w-full bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-3 rounded-lg flex items-center justify-center transition-colors">
+                                    <i class="fas fa-eye ml-2"></i>
+                                    عرض الملف مباشرة
+                                </button>
+                            </div>
+                            
+                            <!-- نموذج طلب الصيانة (صورة) - عرض فقط -->
+                            <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+                                <div class="flex items-start mb-4">
+                                    <div class="bg-green-100 p-3 rounded-lg ml-3">
+                                        <i class="fas fa-tools text-green-600 text-2xl"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <h5 class="font-bold text-gray-800 text-lg">نموذج طلب خدمة وصيانة</h5>
+                                        <p class="text-gray-600">نموذج رسمي للإبلاغ عن أعطال الأجهزة الطبية</p>
+                                        <div class="flex items-center mt-2">
+                                            <span class="bg-gray-100 text-gray-700 px-2 py-1 rounded text-xs">
+                                                <i class="fas fa-file-image ml-1"></i> صورة
+                                            </span>
+                                            <span class="bg-gray-100 text-gray-700 px-2 py-1 rounded text-xs mr-2">
+                                                <i class="fas fa-eye ml-1"></i> عرض مباشر
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button onclick="viewFile('نموذج طلب خدمة وصيانة')" class="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-lg flex items-center justify-center transition-colors">
+                                    <i class="fas fa-eye ml-2"></i>
+                                    عرض النموذج مباشرة
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- إجراءات المستودع -->
+                    <div class="bg-gray-50 p-5 rounded-lg border border-gray-200">
+                        <div class="flex items-center mb-4">
+                            <div class="bg-indigo-100 p-3 rounded-lg ml-3">
+                                <i class="fas fa-clipboard-list text-indigo-600"></i>
+                            </div>
+                            <h4 class="text-lg font-bold text-gray-800">إجراءات العمل في المستودع</h4>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div class="flex items-start">
+                                <div class="bg-white p-2 rounded-full ml-3 mt-1 flex-shrink-0">
+                                    <span class="bg-indigo-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm">1</span>
+                                </div>
+                                <div>
+                                    <h5 class="font-bold text-gray-700">الجرد الدوري</h5>
+                                    <p class="text-gray-600 text-sm">يتم إجراء جرد دوري شامل لأجهزة المستودع كل 6 أشهر وتحديث السجلات الإلكترونية والورقية</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="bg-white p-2 rounded-full ml-3 mt-1 flex-shrink-0">
+                                    <span class="bg-indigo-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm">2</span>
+                                </div>
+                                <div>
+                                    <h5 class="font-bold text-gray-700">التصنيف والتوثيق</h5>
+                                    <p class="text-gray-600 text-sm">تصنيف الأجهزة حسب حالتها (تعمل/لا تعمل/فائض) وتوثيق ذلك في سجلات المركز ومديرية الهندسة الطبية</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="bg-white p-2 rounded-full ml-3 mt-1 flex-shrink-0">
+                                    <span class="bg-indigo-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm">3</span>
+                                </div>
+                                <div>
+                                    <h5 class="font-bold text-gray-700">التنسيق مع الهندسة الطبية</h5>
+                                    <p class="text-gray-600 text-sm">إرسال تقارير دورية لمديرية الهندسة الطبية عن حالة أجهزة المستودع وطلب التوصيات اللازمة</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="sticky bottom-0 bg-gray-50 p-4 rounded-b-xl border-t border-gray-200 flex justify-end">
+                    <button onclick="closeWarehouseModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg transition-colors">
+                        إغلاق النافذة
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- File Viewer Modal -->
+        <div id="fileViewerModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center p-4">
+            <div class="bg-white rounded-xl shadow-2xl max-w-6xl w-full max-h-[90vh] overflow-y-auto">
+                <div class="sticky top-0 bg-gradient-to-r from-blue-600 to-teal-500 text-white p-5 rounded-t-xl flex justify-between items-center">
+                    <h3 class="text-xl font-bold" id="fileViewerTitle">عرض الملف مباشرة</h3>
+                    <button onclick="closeFileViewer()" class="text-white hover:text-gray-200 text-2xl">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="p-6" id="fileViewerContent">
+                    <!-- محتوى الملف سيتم عرضه هنا -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-6 mt-12">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <h3 class="text-lg font-bold">المركز الوطني للعناية بصحة المرأة - الطفيلة</h3>
+                    <p class="text-gray-300 mt-1">بالتنسيق مع مديرية الهندسة الطبية / وزارة الصحة</p>
+                </div>
+                <div class="text-center md:text-right">
+                    <p class="text-gray-300">جميع الحقوق محفوظة © 2023</p>
+                    <p class="text-gray-400 text-sm mt-1">آخر تحديث: يناير 2025</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // المتغيرات لتتبع حالة البطاقات
+        let activeCard = 1;
+        let allGroups = [
+            { name: "الأشعة", person: "م. ربيع المومني", phone: "0798672599", icon: "fa-x-ray", code: "G1" },
+            { name: "المختبرات", person: "م. أكثم ربيحات", phone: "0798672594", icon: "fa-vial", code: "G2" },
+            { name: "التخدير", person: "م. عبد العزيز قريص", phone: "0797746435", icon: "fa-procedures", code: "G3" },
+            { name: "التعقيم", person: "م. هيثم حسين", phone: "0798672610", icon: "fa-hand-sparkles", code: "G4" },
+            { name: "العمليات", person: "م. محمد شديفات", phone: "0797305204", icon: "fa-cut", code: "G5" },
+            { name: "العيون", person: "م. عرار العشي", phone: "0798672612", icon: "fa-eye", code: "G6" },
+            { name: "المراقبة", person: "م. يزن خطاطبة", phone: "0798672580", icon: "fa-heartbeat", code: "G7" },
+            { name: "الأسنان", person: "م. أحمد القواقنة", phone: "0798672532", icon: "fa-tooth", code: "G8" },
+            { name: "الأجهزة العامة", person: "م. شادي الدويري", phone: "0798672575", icon: "fa-cogs", code: "G9" },
+            { name: "الكلى", person: "م. محمود البشايره", phone: "0798672579", icon: "fa-kidneys", code: "GH" }
+        ];
+        
+        // Function to toggle card content
+        function toggleCard(cardNumber, element) {
+            const content = document.getElementById(`content${cardNumber}`);
+            const icon = document.getElementById(`icon${cardNumber}`);
+            const card = element.closest('.card');
+            
+            // إغلاق البطاقة النشطة الحالية إذا كانت مختلفة
+            if (activeCard !== cardNumber && activeCard !== null) {
+                const prevContent = document.getElementById(`content${activeCard}`);
+                const prevIcon = document.getElementById(`icon${activeCard}`);
+                const prevCard = document.querySelector(`[onclick="toggleCard(${activeCard}, this)"]`).closest('.card');
+                
+                if (prevContent && prevContent.classList.contains('open')) {
+                    prevContent.classList.remove('open');
+                    prevIcon.style.transform = 'rotate(0deg)';
+                    prevCard.classList.remove('active-card');
+                }
+            }
+            
+            // فتح/إغلاق البطاقة المحددة
+            const isOpening = !content.classList.contains('open');
+            content.classList.toggle('open');
+            
+            if (content.classList.contains('open')) {
+                icon.style.transform = 'rotate(180deg)';
+                card.classList.add('active-card');
+                card.classList.add('pulse-effect');
+                activeCard = cardNumber;
+                
+                // إزالة تأثير النبض بعد انتهائه
+                setTimeout(() => {
+                    card.classList.remove('pulse-effect');
+                }, 1000);
+            } else {
+                icon.style.transform = 'rotate(0deg)';
+                card.classList.remove('active-card');
+                activeCard = null;
+            }
+        }
+        
+        // فتح جميع البطاقات
+        function openAllCards() {
+            for (let i = 1; i <= 6; i++) {
+                const content = document.getElementById(`content${i}`);
+                const icon = document.getElementById(`icon${i}`);
+                const card = document.querySelector(`[onclick="toggleCard(${i}, this)"]`);
+                
+                if (card) {
+                    const cardElement = card.closest('.card');
+                    content.classList.add('open');
+                    icon.style.transform = 'rotate(180deg)';
+                    cardElement.classList.add('active-card');
+                }
+            }
+            activeCard = null;
+        }
+        
+        // غلق جميع البطاقات
+        function closeAllCards() {
+            for (let i = 1; i <= 6; i++) {
+                const content = document.getElementById(`content${i}`);
+                const icon = document.getElementById(`icon${i}`);
+                const card = document.querySelector(`[onclick="toggleCard(${i}, this)"]`);
+                
+                if (card) {
+                    const cardElement = card.closest('.card');
+                    content.classList.remove('open');
+                    icon.style.transform = 'rotate(0deg)';
+                    cardElement.classList.remove('active-card');
+                }
+            }
+            activeCard = null;
+        }
+        
+        // عرض معلومات المجموعة في نافذة منبثقة
+        function showGroupInfo(name, person, phone, code) {
+            document.getElementById('toastTitle').textContent = `مجموعة ${name}`;
+            document.getElementById('toastPerson').textContent = person;
+            document.getElementById('toastPhone').textContent = phone;
+            
+            // إضافة رمز المجموعة
+            const codeElement = document.createElement('div');
+            codeElement.className = 'bg-gradient-to-r from-purple-500 to-pink-500 text-white px-2 py-1 rounded text-xs font-bold';
+            codeElement.textContent = code;
+            codeElement.id = 'toastCode';
+            
+            const toastCodeContainer = document.querySelector('#groupToast [id="toastCode"]');
+            if (toastCodeContainer) {
+                toastCodeContainer.parentNode.replaceChild(codeElement, toastCodeContainer);
+            }
+            
+            const toast = document.getElementById('groupToast');
+            toast.classList.remove('translate-y-full');
+            toast.classList.add('translate-y-0');
+            
+            // إخفاء النافذة بعد 5 ثوان
+            setTimeout(() => {
+                if (!toast.classList.contains('translate-y-full')) {
+                    hideToast();
+                }
+            }, 5000);
+        }
+        
+        // إخفاء النافذة المنبثقة
+        function hideToast() {
+            const toast = document.getElementById('groupToast');
+            toast.classList.remove('translate-y-0');
+            toast.classList.add('translate-y-full');
+        }
+        
+        // نسخ رقم الهاتف
+        function copyPhoneNumber() {
+            const phone = document.getElementById('toastPhone').textContent;
+            navigator.clipboard.writeText(phone).then(() => {
+                // عرض رسالة نجاح مؤقتة
+                const toast = document.getElementById('groupToast');
+                const originalTitle = document.getElementById('toastTitle').textContent;
+                document.getElementById('toastTitle').textContent = 'تم نسخ الرقم!';
+                
+                setTimeout(() => {
+                    document.getElementById('toastTitle').textContent = originalTitle;
+                }, 2000);
+            });
+        }
+        
+        // عرض جميع المجموعات في النافذة المنبثقة
+        function showAllGroups() {
+            const modal = document.getElementById('allGroupsModal');
+            const groupsContainer = modal.querySelector('.grid');
+            
+            // تفريغ المحتوى الحالي
+            groupsContainer.innerHTML = '';
+            
+            // إضافة جميع المجموعات
+            allGroups.forEach(group => {
+                const groupElement = document.createElement('div');
+                groupElement.className = 'bg-purple-50 p-4 rounded-lg border border-purple-100 hover:shadow-md transition-shadow cursor-pointer group-card';
+                groupElement.innerHTML = `
+                    <div class="flex items-center mb-3">
+                        <div class="bg-purple-100 p-2 rounded mr-3">
+                            <i class="fas ${group.icon} text-purple-600"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center">
+                                <h4 class="font-bold text-gray-800">مجموعة ${group.name}</h4>
+                                <div class="group-badge mr-2">${group.code}</div>
+                            </div>
+                            <p class="text-gray-600 mb-2">${group.person}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center text-purple-700 font-bold">
+                        <i class="fas fa-phone ml-2"></i>
+                        <span>${group.phone}</span>
+                    </div>
+                `;
+                
+                groupElement.onclick = () => {
+                    showGroupInfo(group.name, group.person, group.phone, group.code);
+                    closeAllGroups();
+                };
+                
+                groupsContainer.appendChild(groupElement);
+            });
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        
+        // إغلاق نافذة جميع المجموعات
+        function closeAllGroups() {
+            const modal = document.getElementById('allGroupsModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        
+        // فتح نافذة المستودع والملفات
+        function openWarehouseModal() {
+            const modal = document.getElementById('warehouseModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        
+        // إغلاق نافذة المستودع والملفات
+        function closeWarehouseModal() {
+            const modal = document.getElementById('warehouseModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        
+        // عرض الملف في نافذة منبثقة
+        function viewFile(fileName) {
+            const modal = document.getElementById('fileViewerModal');
+            const title = document.getElementById('fileViewerTitle');
+            const content = document.getElementById('fileViewerContent');
+            
+            title.textContent = `عرض الملف: ${fileName}`;
+            content.innerHTML = '';
+            
+            // إضافة محتوى الملف حسب اسمه
+            if (fileName === 'صحة المرأة') {
+                content.innerHTML = `
+                    <div class="text-center">
+                        <h4 class="text-lg font-bold text-gray-800 mb-4">صحة المرأة</h4>
+                        <div class="form-image-container max-w-4xl mx-auto">
+                            <iframe src="صحة المرأة.pdf" class="w-full h-[600px] border-0" onerror="this.onerror=null; this.innerHTML='<div class=\\'p-8 text-center\\'><i class=\\'fas fa-file-pdf text-yellow-600 text-6xl mb-4\\'></i><h5 class=\\'text-xl font-bold text-gray-800 mb-2\\'>ملف PDF</h5><p class=\\'text-gray-600\\'>يمكنك تحميل الملف لعرضه على جهازك</p><a href=\\'صحة المرأة.pdf\\' download class=\\'mt-4 inline-block bg-yellow-600 hover:bg-yellow-700 text-white px-6 py-3 rounded-lg\\'><i class=\\'fas fa-download ml-2\\'></i>تحميل الملف</a></div>'"></iframe>
+                        </div>
+                        <div class="mt-6">
+                            <button onclick="closeFileViewer()" class="bg-yellow-600 hover:bg-yellow-700 text-white px-6 py-3 rounded-lg font-medium transition-colors inline-flex items-center justify-center mx-auto">
+                                <i class="fas fa-times ml-3"></i>
+                                إغلاق العارض
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if (fileName === 'صيانة وقائية 2025') {
+                content.innerHTML = `
+                    <div class="text-center">
+                        <h4 class="text-lg font-bold text-gray-800 mb-4">ملف: جدول الصيانة الوقائية 2025</h4>
+                        <p class="text-gray-600 mb-6">جدول الصيانة الوقائية السنوي للأجهزة الطبية للعام 2025</p>
+                        <div class="form-image-container max-w-4xl mx-auto">
+                            <iframe src="صيانة  وقائية 2025.pdf" class="w-full h-[600px] border-0" onerror="this.onerror=null; this.innerHTML='<div class=\\'p-8 text-center\\'><i class=\\'fas fa-file-pdf text-yellow-600 text-6xl mb-4\\'></i><h5 class=\\'text-xl font-bold text-gray-800 mb-2\\'>ملف PDF</h5><p class=\\'text-gray-600\\'>يمكنك تحميل الملف لعرضه على جهازك</p><a href=\\'صيانة  وقائية 2025.pdf\\' download class=\\'mt-4 inline-block bg-yellow-600 hover:bg-yellow-700 text-white px-6 py-3 rounded-lg\\'><i class=\\'fas fa-download ml-2\\'></i>تحميل الملف</a></div>'"></iframe>
+                        </div>
+                        <div class="mt-6">
+                            <button onclick="closeFileViewer()" class="bg-yellow-600 hover:bg-yellow-700 text-white px-6 py-3 rounded-lg font-medium transition-colors inline-flex items-center justify-center mx-auto">
+                                <i class="fas fa-times ml-3"></i>
+                                إغلاق العارض
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if (fileName === 'نموذج طلب خدمة وصيانة') {
+                content.innerHTML = `
+                    <div class="text-center">
+                        <h4 class="text-lg font-bold text-gray-800 mb-4">نموذج طلب خدمة وصيانة</h4>
+                        <p class="text-gray-600 mb-6">نموذج رسمي للإبلاغ عن أعطال الأجهزة الطبية وطلب الصيانة</p>
+                        <div class="form-image-container max-w-4xl mx-auto">
+                            <img src="WhatsApp Image 2026-01-02 at 4.13.19 PM.jpeg" alt="نموذج طلب خدمة وصيانة" class="form-image" onerror="this.onerror=null; this.src='https://via.placeholder.com/800x600/10B981/FFFFFF?text=نموذج+طلب+خدمة+وصيانة.jpg'">
+                        </div>
+                        <div class="mt-6">
+                            <button onclick="closeFileViewer()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-medium transition-colors inline-flex items-center justify-center mx-auto">
+                                <i class="fas fa-times ml-3"></i>
+                                إغلاق العارض
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        
+        // إغلاق نافذة عرض الملف
+        function closeFileViewer() {
+            const modal = document.getElementById('fileViewerModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        
+        // Close modal when clicking outside of it
+        document.getElementById('allGroupsModal').addEventListener('click', function(e) {
+            if (e.target.id === 'allGroupsModal') {
+                closeAllGroups();
+            }
+        });
+        
+        document.getElementById('warehouseModal').addEventListener('click', function(e) {
+            if (e.target.id === 'warehouseModal') {
+                closeWarehouseModal();
+            }
+        });
+        
+        document.getElementById('fileViewerModal').addEventListener('click', function(e) {
+            if (e.target.id === 'fileViewerModal') {
+                closeFileViewer();
+            }
+        });
+        
+        // تشغيل الحركات عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            // فتح البطاقة الأولى تلقائياً
+            setTimeout(() => {
+                const firstCard = document.querySelector('[onclick="toggleCard(1, this)"]');
+                if (firstCard) {
+                    toggleCard(1, firstCard);
+                }
+                
+                // تشغيل حركات الظهور للبطاقات
+                const cards = document.querySelectorAll('.animate-card');
+                cards.forEach(card => {
+                    card.style.opacity = '1';
+                });
+            }, 300);
+        });
+    </script>
+</body>
+</html>
+
